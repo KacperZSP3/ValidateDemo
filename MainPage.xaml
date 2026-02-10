@@ -1,0 +1,224 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+
+<!--
+    ============================================================================
+    LEKCJA: Podstawowa walidacja danych
+    Plik: WalidacjaPage.xaml — demonstracja technik walidacji
+    ============================================================================
+    Komentarze odwołują się do sekcji w: "Walidacja"
+    ============================================================================
+-->
+    
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ValidateDemo.MainPage"
+             xmlns:vb="clr-namespace:ValidateDemo.ValidationBehaviors"
+             xmlns:num="clr-namespace:ValidateDemo.NumericValidationBehavior">
+             
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+
+            <Label Text="Walidacja danych"
+                   FontSize="24"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center" />
+
+            <BoxView HeightRequest="2" Color="Gray" />
+
+
+            <!-- ============================================================ -->
+            <!-- SEKCJA 1: WALIDACJA NA ŻYWO — TextChanged                    -->
+            <!-- >>> Sekcja 2: Walidacja "na żywo"                 -->
+            <!-- ============================================================ -->
+            <Label Text="1. Walidacja na żywo (TextChanged)"
+                   FontSize="18"
+                   FontAttributes="Bold" />
+
+            <Label Text="Wpisz tekst — walidacja działa przy każdej zmianie"
+                   FontSize="12"
+                   TextColor="Gray" />
+
+
+            <!-- 1a: Sprawdzanie pustych pól -->
+            <!-- >>> Sekcja 2.1: string.IsNullOrWhiteSpace -->
+            <Label Text="Imię (wymagane):" FontSize="14" FontAttributes="Bold" />
+
+            <Entry x:Name="ImieValidEntry"
+                   Placeholder="Nie może być puste"
+                   TextChanged="OnImieTextChanged" />
+            <!--
+                Sekcja 2.1 — string.IsNullOrWhiteSpace() sprawdza
+                czy tekst jest pusty, null, lub zawiera same spacje.
+                Error Label poniżej jest ukryty/widoczny w zależności od wyniku.
+            -->
+
+            <Label x:Name="ImieValidError"
+                   Text="⚠ Pole nie może być puste"
+                   TextColor="Red"
+                   FontSize="12"
+                   IsVisible="False" />
+
+
+            <!-- 1b: Sprawdzanie formatu email -->
+            <!-- >>> Sekcja 2.2: Sprawdzanie formatu -->
+            <Label Text="Email (walidacja formatu):" FontSize="14" FontAttributes="Bold" />
+
+            <Entry x:Name="EmailValidEntry"
+                   Placeholder="nazwa@domena.pl"
+                   Keyboard="Email"
+                   TextChanged="OnEmailTextChanged" />
+            <!--
+                Sekcja 2.2 — Walidacja formatu email:
+                sprawdzamy Contains("@") i Contains(".")
+                Zmiana koloru tekstu na czerwony przy błędzie (Sekcja 5.1).
+            -->
+
+            <Label x:Name="EmailValidError"
+                   Text="⚠ Niepoprawny format email"
+                   TextColor="Red"
+                   FontSize="12"
+                   IsVisible="False" />
+
+
+            <!-- 1c: Sprawdzanie długości hasła -->
+            <!-- >>> Sekcja 2.3: Sprawdzanie długości -->
+            <Label Text="Hasło (min. 8 znaków):" FontSize="14" FontAttributes="Bold" />
+
+            <Entry x:Name="HasloValidEntry"
+                   Placeholder="Minimum 8 znaków"
+                   IsPassword="True"
+                   TextChanged="OnHasloTextChanged" />
+            <!--
+                Sekcja 2.3 — MaxLength ogranicza od góry,
+                ale minimum trzeba sprawdzać ręcznie w TextChanged.
+            -->
+
+            <Label x:Name="HasloValidError"
+                   Text="⚠ Hasło za krótkie"
+                   TextColor="Red"
+                   FontSize="12"
+                   IsVisible="False" />
+
+            <!-- Wskaźnik siły hasła -->
+            <Label x:Name="HasloStrengthLabel"
+                   Text=""
+                   FontSize="12"
+                   FontAttributes="Bold" />
+
+
+            <BoxView HeightRequest="1" Color="LightGray" />
+
+
+            <!-- ============================================================ -->
+            <!-- SEKCJA 2: BEHAVIORS — walidacja jako zachowanie               -->
+            <!-- >>> Sekcja 4: Behaviors                           -->
+            <!-- ============================================================ -->
+            <Label Text="2. Behaviors — walidacja dołączona do kontrolki"
+                   FontSize="18"
+                   FontAttributes="Bold" />
+
+            <Label Text="Behaviors zmieniają kolor tekstu automatycznie"
+                   FontSize="12"
+                   TextColor="Gray" />
+
+
+            <!-- 2a: EmailValidationBehavior -->
+            <!-- >>> Sekcja 4.3: Własny behavior do email -->
+            <Label Text="Email (z EmailValidationBehavior):"
+                   FontSize="14"
+                   FontAttributes="Bold" />
+
+            <Entry Placeholder="Wpisz email — kolor zmieni się automatycznie"
+                   Keyboard="Email">
+                <!--
+                    Sekcja 4.3 — EmailValidationBehavior jest dołączany
+                    do Entry przez kolekcję Behaviors.
+                    Nie trzeba pisać żadnego kodu w code-behind!
+                    Behavior sam reaguje na TextChanged i zmienia kolor.
+                -->
+                <Entry.Behaviors>
+                    <vb:EmailValidationBehavior />
+                </Entry.Behaviors>
+            </Entry>
+
+
+            <!-- 2b: NumericValidationBehavior -->
+            <!-- >>> Sekcja 4.1–4.2: Behavior numeryczny -->
+            <Label Text="Wiek (z NumericValidationBehavior):"
+                   FontSize="14"
+                   FontAttributes="Bold" />
+
+            <Entry Placeholder="Wpisz liczbę — tekst czerwony gdy nie-liczba"
+                   Keyboard="Numeric">
+                <!--
+                    Sekcja 4.1–4.2 — NumericValidationBehavior sprawdza
+                    czy wpisany tekst to poprawna liczba (double.TryParse).
+                    Czerwony tekst = niepoprawna wartość.
+                -->
+                <Entry.Behaviors>
+                    <num:NumericValidationBehavior />
+                </Entry.Behaviors>
+            </Entry>
+
+
+            <BoxView HeightRequest="1" Color="LightGray" />
+
+
+            <!-- ============================================================ -->
+            <!-- SEKCJA 3: WALIDACJA PRZY SUBMIT                              -->
+            <!-- >>> Sekcja 3: Walidacja przy wysyłaniu            -->
+            <!-- ============================================================ -->
+            <Label Text="3. Walidacja przy wysyłaniu (Submit)"
+                   FontSize="18"
+                   FontAttributes="Bold" />
+
+            <Label Text="Wszystkie pola sprawdzane po kliknięciu przycisku"
+                   FontSize="12"
+                   TextColor="Gray" />
+
+            <!--
+                Sekcja 3 — Formularz z walidacją przy submit.
+                Sekcja 3.1 — Zbieranie danych z kontrolek.
+                Sekcja 3.2 — Sekwencja sprawdzeń: lista błędów.
+            -->
+
+            <Label Text="Login:" FontSize="14" FontAttributes="Bold" />
+            <Entry x:Name="LoginEntry"
+                   Placeholder="Min. 3 znaki, bez spacji" />
+
+            <Label Text="PIN (4 cyfry):" FontSize="14" FontAttributes="Bold" />
+            <Entry x:Name="PinEntry"
+                   Placeholder="Dokładnie 4 cyfry"
+                   Keyboard="Numeric"
+                   MaxLength="4"
+                   IsPassword="True" />
+
+            <Button Text="Zaloguj się"
+                    BackgroundColor="DarkBlue"
+                    TextColor="White"
+                    Clicked="OnZalogujClicked" />
+
+            <!--
+                Sekcja 5.2 — Label z komunikatem błędu.
+                IsVisible kontroluje widoczność.
+            -->
+            <Label x:Name="LoginResultLabel"
+                   Text=""
+                   FontSize="14"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center" />
+
+
+            <!-- Stopka -->
+            <BoxView HeightRequest="2" Color="Gray" Margin="0,10,0,0" />
+            <Label Text="Koniec demo."
+                   HorizontalOptions="Center"
+                   FontSize="12"
+                   TextColor="Gray"
+                   Margin="0,0,0,30" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
